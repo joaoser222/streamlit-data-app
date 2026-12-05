@@ -1,4 +1,9 @@
 import inspect
+import logging
+
+def get_logger(name: str) -> logging.Logger:
+    """ Retorna um logger nomeado de acordo com o módulo"""
+    return logging.getLogger(name)
 
 def get_child_classes(module_object: object, initialize: bool = False) -> list:
     """

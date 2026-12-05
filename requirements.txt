@@ -1,6 +1,7 @@
 streamlit
 pydantic
 pydantic-settings
+duckdb
 pandas>=2.3.3,<3.0
 numpy>=2.0,<3.0
 SQLAlchemy>=2.0.41,<2.1

@@ -38,6 +38,8 @@ Activate this skill **exclusively** when the user types the exact word
   or `chore/<slug>`) and commit there.
 - **`master` only receives merges** of those branches. Never write commits to
   `master` by any other path.
+- **Branch names are always fully in English** (`chore/rename-data-sources-to-sources`).
+  Only commit descriptions are in Portuguese.
 - **Show the plan before running any write command.** No `git add`,
   `git commit`, `git merge` or `git push` until the user confirms.
 - Communicate with the user and write commit descriptions in **Portuguese

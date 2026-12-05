@@ -34,14 +34,13 @@ class BaseETL(DefaultAttrsMixin, ABC):
     def run(self):
         raise NotImplementedError("É necessário implementar a execução")
 
-
 class BaseMetric(DefaultAttrsMixin, ABC):
     """
     Classe base para criação de métricas que serão utilizadas em dashboards
     """
 
-    label: str
-    value: Any
+    label: str | None = None
+    value: Any = None
 
     REQUIRED_ATTRS = ("label","value")
 
@@ -66,9 +65,9 @@ class BaseView(DefaultAttrsMixin, ABC):
     Classe base para padronização de views 
     """
 
-    title: str
-    icon: str
-    url_path: str
+    title: str | None = None
+    icon: str | None = None
+    url_path: str | None = None
     default: bool = False
 
     REQUIRED_ATTRS = ("title", "icon", "url_path")

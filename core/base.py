@@ -20,7 +20,7 @@ class DefaultAttrsMixin:
                     f"{cls.__name__} deve definir o atributo '{attr}'"
                 )
 
-class BaseDataSource(DefaultAttrsMixin,ABC):
+class BaseSource(DefaultAttrsMixin,ABC):
     """
     Classe base para criação de fontes de dados utilizadas em dashboards
     """
@@ -37,8 +37,8 @@ class BasePipeline(DefaultAttrsMixin, ABC):
     fontes de dados
     """
 
-    data_source: BaseDataSource
-    REQUIRED_ATTRS = ("data_source",)
+    source: BaseSource
+    REQUIRED_ATTRS = ("source",)
 
     @abstractmethod
     def extract(self) -> DataFrame:

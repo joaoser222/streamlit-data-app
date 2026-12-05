@@ -3,14 +3,16 @@ from abc import ABC,abstractmethod
 from typing import Dict, Any
 from pandas import DataFrame
 from pydantic_settings import SettingsConfigDict
+import datetime
+from .settings import settings
+from .helpers import get_logger
+import os
 
+_logger = get_logger(__name__)
 class DefaultAttrsMixin:
     """ Mixin padrão para validação de atributos de classes """
     REQUIRED_ATTRS: tuple[str, ...] = ()
-
-    @property
-    def extra_args(self) -> Dict[str, Any]:
-        return {}
+    PROTECTED_METHODS: tuple[str, ...] = ()
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -19,6 +21,21 @@ class DefaultAttrsMixin:
                 raise TypeError(
                     f"{cls.__name__} deve definir o atributo '{attr}'"
                 )
+        for name in cls.PROTECTED_METHODS:
+            if name in cls.__dict__:
+                raise TypeError(
+                    f"{cls.__name__} não pode sobrescrever o método protegido '{name}'"
+                )
+
+class ExtraArgsMixin:
+    """
+    Mixin que fornece uma propriedade 'extra_args' opcional, sobrescrevível. 
+    É utilizado para renderização customizada de objetos do streamlit
+    """
+
+    @property
+    def extra_args(self) -> dict[str, Any]:
+        return {}
 
 class BaseSource(DefaultAttrsMixin,ABC):
     """
@@ -36,28 +53,41 @@ class BasePipeline(DefaultAttrsMixin, ABC):
     Classe base para implementação do pipeline de dados a partir de
     fontes de dados
     """
-
+    name: str
     source: BaseSource
-    REQUIRED_ATTRS = ("source",)
+
+    REQUIRED_ATTRS = ("source","name")
+    PROTECTED_METHODS = ("load","run")
 
     @abstractmethod
     def extract(self) -> DataFrame:
-        raise NotImplementedError("É necessário implementar a extração")
+        ...
     
-    @abstractmethod
     def transform(self, df: DataFrame) -> DataFrame:
         return df
 
-    @abstractmethod
     def load(self, df: DataFrame) -> DataFrame:
-        return df
+        try:
+            current_timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            file_path = settings.storage_dir / f"{self.name}_{current_timestamp}.parquet"
+            tmp = file_path.with_suffix(".parquet.tmp")
+            df.to_parquet(tmp)
+            os.replace(tmp, file_path)
+            return df
+        except Exception as e:
+            _logger.exception(f"Erro ao realizar o load de pipeline {self.name}")
+            raise
     
-    def run(self) -> DataFrame:
-        raw = self.extract()
-        transformed = self.transform(raw)
-        return self.load(transformed)
+    def run(self):
+        try:
+            raw = self.extract()
+            transformed = self.transform(raw)
+            return self.load(transformed)
+        except Exception as e:
+            _logger.exception(f"Erro ao realizar a execução de pipeline {self.name}")
+            raise
 
-class BaseMetric(DefaultAttrsMixin, ABC):
+class BaseMetric(DefaultAttrsMixin, ExtraArgsMixin, ABC):
     """
     Classe base para criação de métricas que serão utilizadas em dashboards
     """
@@ -69,7 +99,7 @@ class BaseMetric(DefaultAttrsMixin, ABC):
 
     @abstractmethod
     def load(self):
-        raise NotImplementedError("É necessário implementar a execução")
+        ...
 
     def to_metric(self):
         try:
@@ -81,9 +111,10 @@ class BaseMetric(DefaultAttrsMixin, ABC):
 
             return params
         except Exception as e:
-            raise e
+            _logger.exception(f"Erro ao renderizar a métrica {self.label}")
+            raise
                   
-class BaseView(DefaultAttrsMixin, ABC):
+class BaseView(DefaultAttrsMixin, ExtraArgsMixin, ABC):
     """
     Classe base para padronização de views 
     """
@@ -120,5 +151,6 @@ class BaseView(DefaultAttrsMixin, ABC):
             }
             return params
         except Exception as e:
+            _logger.exception(f"Erro ao renderizar a view {self.title}")
             raise
         

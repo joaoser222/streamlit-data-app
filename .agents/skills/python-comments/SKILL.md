@@ -2,7 +2,7 @@
 name: python-comments
 description: >
   Comment and docstring standard for the Streamlit KPI app (core/,
-  data_sources/, pipelines/, metrics/, views/): Google Python Style Guide §3.8
+  sources/, pipelines/, metrics/, views/): Google Python Style Guide §3.8
   applied strictly (spacing, punctuation, never narrate the code, docstring
   summary line plus Args/Returns/Yields/Raises/Attributes sections, TODO
   format) while keeping the house language split: comments and docstrings are
@@ -24,7 +24,7 @@ follows that.
 
 ## When to load
 
-- Writing any `#` comment, docstring or `TODO` under `core/`, `data_sources/`,
+- Writing any `#` comment, docstring or `TODO` under `core/`, `sources/`,
   `pipelines/`, `metrics/` or `views/`.
 - Reviewing a diff that touches comments.
 - A request to clean up, remove or standardize comments.
@@ -221,7 +221,7 @@ The docstring here is read by the next developer, not by an API consumer:
 ## What must never be removed
 
 - **Why-comments**: the reason behind a non-obvious choice (the layer split
-  `data_sources` → `pipelines` → `metrics` → `views`, the `get_child_classes` discovery
+  `sources` → `pipelines` → `metrics` → `views`, the `get_child_classes` discovery
   contract, `.env`/`st.secrets` handling, and similar constraints).
 - **Contract notes**: data-source contracts (`load()` returns a typed `DataFrame`), base-class
   requirements (`REQUIRED_ATTRS`), and security invariants such as never hardcoding credentials.
@@ -258,13 +258,13 @@ convention = "google"
 
 ## Verification
 
-- `grep -rnE '#[^#! \t]' core data_sources pipelines metrics views --include='*.py'` → only
+- `grep -rnE '#[^#! \t]' core sources pipelines metrics views --include='*.py'` → only
   shebang/`noqa` remain.
-- `grep -rnE '\S #' core data_sources pipelines metrics views --include='*.py'` → no inline
+- `grep -rnE '\S #' core sources pipelines metrics views --include='*.py'` → no inline
   comment closer than two spaces to the code.
-- `grep -rnP '#\s*TODO(?!:)' core data_sources pipelines metrics views --include='*.py'` →
+- `grep -rnP '#\s*TODO(?!:)' core sources pipelines metrics views --include='*.py'` →
   empty (TODO without colon).
-- `grep -rnE '^\s*#\s*(print|import|def |return )' core data_sources pipelines metrics views --include='*.py'` →
+- `grep -rnE '^\s*#\s*(print|import|def |return )' core sources pipelines metrics views --include='*.py'` →
   empty (commented-out code).
 - `streamlit run app.py` → app boots and navigation loads.
 

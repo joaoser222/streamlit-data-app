@@ -80,7 +80,7 @@ the main context or split them into separate commits.
 - At most **72 characters**.
 - Lowercase first letter. No trailing period.
 
-Use the app module as scope: `core`, `data_sources`, `pipelines`, `metrics`,
+Use the app module as scope: `core`, `sources`, `pipelines`, `metrics`,
 `views`, `deps`, `config`.
 
 ## Execution flow

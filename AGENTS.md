@@ -22,7 +22,7 @@ pg = st.navigation([st.Page(**view.to_page()) for view in get_child_classes(view
 
 - `core/base.py` — base classes: `BaseDataSource`, `BasePipeline`, `BaseMetric`, `BaseView`.
 - `core/helpers.py` — `get_child_classes(module, initialize)` discovery.
-- `data_sources/` — source adapters (currently empty).
+- `sources/` — source adapters (currently empty).
 - `pipelines/` — ETL: `extract` → `transform` → `load`, orchestrated by `BasePipeline.run()` (currently empty).
 - `metrics/` — KPI classes (currently empty).
 - `views/` — Streamlit pages.
@@ -39,7 +39,7 @@ Views are instantiated with no arguments (`initialize=True`), so their construct
 `DefaultAttrsMixin.__init_subclass__` validates `REQUIRED_ATTRS` at class-definition time — a missing attr raises `TypeError` on import, not at runtime:
 
 - `BaseDataSource`: `config` (pydantic `SettingsConfigDict`)
-- `BasePipeline`: `data_source`
+- `BasePipeline`: `source`
 - `BaseMetric`: `label`, `value`
 - `BaseView`: `title`, `icon`, `url_path`
 

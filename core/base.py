@@ -1,7 +1,8 @@
-from narwhals import Unknown
 import streamlit as st
 from abc import ABC,abstractmethod
 from typing import Dict, Any
+from pandas import DataFrame
+from pydantic_settings import SettingsConfigDict
 
 class DefaultAttrsMixin:
     """ Mixin padrão para validação de atributos de classes """
@@ -23,16 +24,38 @@ class BaseDataSource(DefaultAttrsMixin,ABC):
     """
     Classe base para criação de fontes de dados utilizadas em dashboards
     """
+    config: SettingsConfigDict
+    REQUIRED_ATTRS = ("config",)
 
-class BaseETL(DefaultAttrsMixin, ABC):
+    @abstractmethod
+    def connect():
+        raise NotImplementedError("É necessário implementar o conector")
+
+class BasePipeline(DefaultAttrsMixin, ABC):
     """
-    Classe base para implementação do processo de ETL a partir de
+    Classe base para implementação do pipeline de dados a partir de
     fontes de dados
     """
 
+    data_source: BaseDataSource
+    REQUIRED_ATTRS = ("data_source",)
+
     @abstractmethod
-    def run(self):
-        raise NotImplementedError("É necessário implementar a execução")
+    def extract(self) -> DataFrame:
+        raise NotImplementedError("É necessário implementar a extração")
+    
+    @abstractmethod
+    def transform(self, df: DataFrame) -> DataFrame:
+        return df
+
+    @abstractmethod
+    def load(self, df: DataFrame) -> DataFrame:
+        return df
+    
+    def run(self) -> DataFrame:
+        raw = self.extract()
+        transformed = self.transform(raw)
+        return self.load(transformed)
 
 class BaseMetric(DefaultAttrsMixin, ABC):
     """
